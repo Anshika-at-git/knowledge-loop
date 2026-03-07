@@ -10,32 +10,20 @@ import { supabase } from "@/integrations/supabase/client";
 
 const categories = ["All", "Computer Science", "Mathematics", "Physics", "Chemistry", "Biology", "History", "Literature", "Design"];
 
-interface CourseRow {
-  id: string;
-  title: string;
-  description: string | null;
-  category: string;
-  thumbnail_url: string | null;
-  tags: string[];
-  duration: string | null;
-  created_at: string;
-  profiles: { first_name: string | null; last_name: string | null } | null;
-}
-
 export default function ExplorePage() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
-  const [courses, setCourses] = useState<CourseRow[]>([]);
+  const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const load = async () => {
       const { data } = await supabase
         .from("courses")
-        .select("id, title, description, category, thumbnail_url, tags, duration, created_at, profiles!courses_user_id_fkey(first_name, last_name)")
+        .select("id, title, description, category, thumbnail_url, tags, duration, created_at, user_id, profiles!courses_user_id_fkey(first_name, last_name)")
         .order("created_at", { ascending: false })
         .limit(50);
-      setCourses((data || []) as unknown as CourseRow[]);
+      setCourses(data || []);
       setLoading(false);
     };
     load();
@@ -78,8 +66,10 @@ export default function ExplorePage() {
             {filtered.map((course, i) => (
               <motion.div key={course.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
                 <CourseCard
+                  id={course.id}
                   title={course.title}
                   creator={`${course.profiles?.first_name || ""} ${course.profiles?.last_name || ""}`.trim() || "Anonymous"}
+                  creatorId={course.user_id}
                   category={course.category}
                   thumbnail={course.thumbnail_url || "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&h=340&fit=crop"}
                   likes={0}

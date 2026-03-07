@@ -9,49 +9,36 @@ import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
-interface CourseWithProfile {
-  id: string;
-  title: string;
-  category: string;
-  thumbnail_url: string | null;
-  tags: string[];
-  duration: string | null;
-  created_at: string;
-  profiles: { first_name: string | null; last_name: string | null } | null;
-  like_count: number;
-}
-
 export default function DashboardPage() {
-  const { user } = useAuth();
-  const [myCourses, setMyCourses] = useState<CourseWithProfile[]>([]);
-  const [bookmarked, setBookmarked] = useState<CourseWithProfile[]>([]);
+  const { user, profile } = useAuth();
+  const [myCourses, setMyCourses] = useState<any[]>([]);
+  const [bookmarked, setBookmarked] = useState<any[]>([]);
   const [stats, setStats] = useState({ watched: 0, uploaded: 0, bookmarked: 0, likes: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user) return;
     const load = async () => {
-      // Fetch user's courses
       const { data: courses } = await supabase
         .from("courses")
-        .select("id, title, category, thumbnail_url, tags, duration, created_at, profiles!courses_user_id_fkey(first_name, last_name)")
+        .select("id, title, category, thumbnail_url, tags, duration, created_at, user_id")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
-      // Fetch bookmarked courses
       const { data: bmarks } = await supabase
         .from("bookmarks")
-        .select("course_id, courses(id, title, category, thumbnail_url, tags, duration, created_at, profiles!courses_user_id_fkey(first_name, last_name))")
+        .select("course_id, courses(id, title, category, thumbnail_url, tags, duration, created_at, user_id, profiles!courses_user_id_fkey(first_name, last_name))")
         .eq("user_id", user.id);
 
-      // Count stats
       const { count: uploadCount } = await supabase.from("courses").select("id", { count: "exact", head: true }).eq("user_id", user.id);
       const { count: bookmarkCount } = await supabase.from("bookmarks").select("id", { count: "exact", head: true }).eq("user_id", user.id);
-      const { count: likeCount } = await supabase.from("likes").select("id", { count: "exact", head: true })
-        .in("course_id", (courses || []).map(c => c.id));
+      const courseIds = (courses || []).map(c => c.id);
+      const { count: likeCount } = courseIds.length > 0
+        ? await supabase.from("likes").select("id", { count: "exact", head: true }).in("course_id", courseIds)
+        : { count: 0 };
 
-      setMyCourses((courses || []).map(c => ({ ...c, profiles: c.profiles as any, like_count: 0 })));
-      setBookmarked((bmarks || []).map(b => ({ ...(b.courses as any), like_count: 0 })).filter(Boolean));
+      setMyCourses(courses || []);
+      setBookmarked((bmarks || []).map(b => b.courses).filter(Boolean));
       setStats({ watched: 0, uploaded: uploadCount || 0, bookmarked: bookmarkCount || 0, likes: likeCount || 0 });
       setLoading(false);
     };
@@ -72,6 +59,8 @@ export default function DashboardPage() {
       </div>
     );
   }
+
+  const displayName = profile ? `${profile.first_name || ""} ${profile.last_name || ""}`.trim() || "You" : "You";
 
   const statItems = [
     { label: "Courses Watched", value: String(stats.watched), icon: BookOpen, color: "bg-kl-blue/10 text-kl-blue" },
@@ -120,11 +109,13 @@ export default function DashboardPage() {
                   {myCourses.map((course) => (
                     <CourseCard
                       key={course.id}
+                      id={course.id}
                       title={course.title}
-                      creator={`${course.profiles?.first_name || ""} ${course.profiles?.last_name || ""}`.trim() || "You"}
+                      creator={displayName}
+                      creatorId={user.id}
                       category={course.category}
                       thumbnail={course.thumbnail_url || "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&h=340&fit=crop"}
-                      likes={course.like_count}
+                      likes={0}
                       views={0}
                       duration={course.duration || undefined}
                       tags={course.tags}
@@ -143,14 +134,16 @@ export default function DashboardPage() {
               </div>
               {bookmarked.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {bookmarked.map((course) => (
+                  {bookmarked.map((course: any) => (
                     <CourseCard
                       key={course.id}
+                      id={course.id}
                       title={course.title}
                       creator={`${course.profiles?.first_name || ""} ${course.profiles?.last_name || ""}`.trim()}
+                      creatorId={course.user_id}
                       category={course.category}
                       thumbnail={course.thumbnail_url || "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&h=340&fit=crop"}
-                      likes={course.like_count}
+                      likes={0}
                       views={0}
                       duration={course.duration || undefined}
                       tags={course.tags}
