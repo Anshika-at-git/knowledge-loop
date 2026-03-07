@@ -1,0 +1,89 @@
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Menu, X, BookOpen } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const navLinks = [
+  { label: "Explore", to: "/explore" },
+  { label: "Dashboard", to: "/dashboard" },
+  { label: "Upload", to: "/upload" },
+];
+
+export function Navbar() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
+
+  return (
+    <nav className="sticky top-0 z-50 glass">
+      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+        <Link to="/" className="flex items-center gap-2 group">
+          <div className="h-9 w-9 rounded-xl gradient-primary flex items-center justify-center">
+            <BookOpen className="h-5 w-5 text-primary-foreground" />
+          </div>
+          <span className="font-display text-xl font-bold gradient-text">Knowledge Loop</span>
+        </Link>
+
+        {/* Desktop */}
+        <div className="hidden md:flex items-center gap-1">
+          {navLinks.map((link) => (
+            <Link key={link.to} to={link.to}>
+              <Button
+                variant={location.pathname === link.to ? "default" : "ghost"}
+                size="sm"
+              >
+                {link.label}
+              </Button>
+            </Link>
+          ))}
+        </div>
+
+        <div className="hidden md:flex items-center gap-2">
+          <Link to="/login">
+            <Button variant="ghost">Log in</Button>
+          </Link>
+          <Link to="/signup">
+            <Button variant="gradient">Sign up</Button>
+          </Link>
+        </div>
+
+        {/* Mobile toggle */}
+        <button
+          className="md:hidden p-2 rounded-xl hover:bg-muted transition-colors"
+          onClick={() => setMobileOpen(!mobileOpen)}
+        >
+          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
+      </div>
+
+      {/* Mobile menu */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="md:hidden glass border-t border-border overflow-hidden"
+          >
+            <div className="flex flex-col gap-1 p-4">
+              {navLinks.map((link) => (
+                <Link key={link.to} to={link.to} onClick={() => setMobileOpen(false)}>
+                  <Button variant={location.pathname === link.to ? "default" : "ghost"} className="w-full justify-start">
+                    {link.label}
+                  </Button>
+                </Link>
+              ))}
+              <hr className="my-2 border-border" />
+              <Link to="/login" onClick={() => setMobileOpen(false)}>
+                <Button variant="ghost" className="w-full">Log in</Button>
+              </Link>
+              <Link to="/signup" onClick={() => setMobileOpen(false)}>
+                <Button variant="gradient" className="w-full">Sign up</Button>
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </nav>
+  );
+}
