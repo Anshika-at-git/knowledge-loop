@@ -49,6 +49,9 @@ export function Navbar() {
         </div>
 
         <div className="hidden md:flex items-center gap-2">
+          <Button variant="ghost" size="icon" onClick={toggleDark} aria-label="Toggle dark mode">
+            {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </Button>
           {user ? (
             <>
               <Link to="/profile">
