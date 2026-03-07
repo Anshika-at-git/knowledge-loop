@@ -41,6 +41,19 @@ export function Navbar() {
           <span className="font-display text-xl font-bold gradient-text">Knowledge Loop</span>
         </div>
 
+        <form
+          onSubmit={(e) => { e.preventDefault(); if (searchQuery.trim()) { navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`); setSearchQuery(""); } }}
+          className="hidden md:flex items-center relative w-64 lg:w-80"
+        >
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search courses, users..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9 h-9 rounded-xl text-sm"
+          />
+        </form>
+
         <div className="hidden md:flex items-center gap-1">
           {navLinks.map((link) => (
             <Link key={link.to} to={link.to}>
