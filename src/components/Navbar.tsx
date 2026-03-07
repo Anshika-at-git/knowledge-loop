@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, BookOpen } from "lucide-react";
+import { Menu, X, BookOpen, LogOut, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/contexts/AuthContext";
 
 const navLinks = [
   { label: "Explore", to: "/explore" },
@@ -13,6 +14,13 @@ const navLinks = [
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, profile, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
+  };
 
   return (
     <nav className="sticky top-0 z-50 glass">
@@ -24,14 +32,10 @@ export function Navbar() {
           <span className="font-display text-xl font-bold gradient-text">Knowledge Loop</span>
         </Link>
 
-        {/* Desktop */}
         <div className="hidden md:flex items-center gap-1">
           {navLinks.map((link) => (
             <Link key={link.to} to={link.to}>
-              <Button
-                variant={location.pathname === link.to ? "default" : "ghost"}
-                size="sm"
-              >
+              <Button variant={location.pathname === link.to ? "default" : "ghost"} size="sm">
                 {link.label}
               </Button>
             </Link>
@@ -39,15 +43,30 @@ export function Navbar() {
         </div>
 
         <div className="hidden md:flex items-center gap-2">
-          <Link to="/login">
-            <Button variant="ghost">Log in</Button>
-          </Link>
-          <Link to="/signup">
-            <Button variant="gradient">Sign up</Button>
-          </Link>
+          {user ? (
+            <>
+              <Link to="/profile">
+                <Button variant="ghost" size="sm">
+                  <User className="h-4 w-4 mr-1" />
+                  {profile?.first_name || "Profile"}
+                </Button>
+              </Link>
+              <Button variant="ghost" size="sm" onClick={handleSignOut}>
+                <LogOut className="h-4 w-4 mr-1" /> Log out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link to="/login">
+                <Button variant="ghost">Log in</Button>
+              </Link>
+              <Link to="/signup">
+                <Button variant="gradient">Sign up</Button>
+              </Link>
+            </>
+          )}
         </div>
 
-        {/* Mobile toggle */}
         <button
           className="md:hidden p-2 rounded-xl hover:bg-muted transition-colors"
           onClick={() => setMobileOpen(!mobileOpen)}
@@ -56,7 +75,6 @@ export function Navbar() {
         </button>
       </div>
 
-      {/* Mobile menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -74,12 +92,25 @@ export function Navbar() {
                 </Link>
               ))}
               <hr className="my-2 border-border" />
-              <Link to="/login" onClick={() => setMobileOpen(false)}>
-                <Button variant="ghost" className="w-full">Log in</Button>
-              </Link>
-              <Link to="/signup" onClick={() => setMobileOpen(false)}>
-                <Button variant="gradient" className="w-full">Sign up</Button>
-              </Link>
+              {user ? (
+                <>
+                  <Link to="/profile" onClick={() => setMobileOpen(false)}>
+                    <Button variant="ghost" className="w-full">Profile</Button>
+                  </Link>
+                  <Button variant="ghost" className="w-full" onClick={() => { handleSignOut(); setMobileOpen(false); }}>
+                    Log out
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" onClick={() => setMobileOpen(false)}>
+                    <Button variant="ghost" className="w-full">Log in</Button>
+                  </Link>
+                  <Link to="/signup" onClick={() => setMobileOpen(false)}>
+                    <Button variant="gradient" className="w-full">Sign up</Button>
+                  </Link>
+                </>
+              )}
             </div>
           </motion.div>
         )}
