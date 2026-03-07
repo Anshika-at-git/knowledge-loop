@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 
 const navLinks = [
+  { label: "Home", to: "/" },
   { label: "Explore", to: "/explore" },
   { label: "Dashboard", to: "/dashboard" },
   { label: "Upload", to: "/upload" },
