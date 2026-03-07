@@ -14,6 +14,7 @@ import UserProfile from "./pages/UserProfile";
 import CourseDetail from "./pages/CourseDetail";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import Search from "./pages/Search";
 
 const queryClient = new QueryClient();
 
