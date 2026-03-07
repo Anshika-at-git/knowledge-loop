@@ -11,6 +11,8 @@ interface Profile {
   avatar_url: string | null;
   bio: string | null;
   skills: string[];
+  created_at: string;
+  updated_at: string;
 }
 
 interface AuthContextType {
