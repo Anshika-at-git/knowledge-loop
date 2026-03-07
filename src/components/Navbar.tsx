@@ -100,6 +100,10 @@ export function Navbar() {
                   </Button>
                 </Link>
               ))}
+              <Button variant="ghost" className="w-full justify-start" onClick={toggleDark}>
+                {dark ? <Sun className="h-4 w-4 mr-2" /> : <Moon className="h-4 w-4 mr-2" />}
+                {dark ? "Light mode" : "Dark mode"}
+              </Button>
               <hr className="my-2 border-border" />
               {user ? (
                 <>
