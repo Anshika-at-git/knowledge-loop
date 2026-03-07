@@ -109,6 +109,18 @@ export function Navbar() {
             className="md:hidden glass border-t border-border overflow-hidden"
           >
             <div className="flex flex-col gap-1 p-4">
+              <form
+                onSubmit={(e) => { e.preventDefault(); if (searchQuery.trim()) { navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`); setSearchQuery(""); setMobileOpen(false); } }}
+                className="relative mb-2"
+              >
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search courses, users..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 rounded-xl"
+                />
+              </form>
               {navLinks.map((link) => (
                 <Link key={link.to} to={link.to} onClick={() => setMobileOpen(false)}>
                   <Button variant={location.pathname === link.to ? "default" : "ghost"} className="w-full justify-start">
