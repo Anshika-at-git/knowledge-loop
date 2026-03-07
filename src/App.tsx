@@ -10,6 +10,8 @@ import Explore from "./pages/Explore";
 import Dashboard from "./pages/Dashboard";
 import Upload from "./pages/Upload";
 import Profile from "./pages/Profile";
+import UserProfile from "./pages/UserProfile";
+import CourseDetail from "./pages/CourseDetail";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 
@@ -29,6 +31,8 @@ const App = () => {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/upload" element={<Upload />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/user/:userId" element={<UserProfile />} />
+              <Route path="/course/:courseId" element={<CourseDetail />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="*" element={<NotFound />} />

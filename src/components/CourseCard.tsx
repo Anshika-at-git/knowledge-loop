@@ -1,10 +1,13 @@
 import { Heart, Bookmark, Eye, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 
 interface CourseCardProps {
+  id?: string;
   title: string;
   creator: string;
+  creatorId?: string;
   category: string;
   thumbnail: string;
   likes: number;
@@ -13,8 +16,8 @@ interface CourseCardProps {
   tags?: string[];
 }
 
-export function CourseCard({ title, creator, category, thumbnail, likes, views, duration, tags }: CourseCardProps) {
-  return (
+export function CourseCard({ id, title, creator, creatorId, category, thumbnail, likes, views, duration, tags }: CourseCardProps) {
+  const card = (
     <motion.div
       whileHover={{ y: -6, scale: 1.01 }}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
@@ -36,7 +39,13 @@ export function CourseCard({ title, creator, category, thumbnail, likes, views, 
       <div className="p-4 space-y-3">
         <Badge variant="secondary" className="text-xs rounded-full">{category}</Badge>
         <h3 className="font-display font-semibold text-lg leading-tight line-clamp-2">{title}</h3>
-        <p className="text-sm text-muted-foreground">by {creator}</p>
+        {creatorId ? (
+          <Link to={`/user/${creatorId}`} className="text-sm text-muted-foreground hover:text-primary transition-colors" onClick={(e) => e.stopPropagation()}>
+            by {creator}
+          </Link>
+        ) : (
+          <p className="text-sm text-muted-foreground">by {creator}</p>
+        )}
         {tags && tags.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {tags.slice(0, 3).map((tag) => (
@@ -51,4 +60,9 @@ export function CourseCard({ title, creator, category, thumbnail, likes, views, 
       </div>
     </motion.div>
   );
+
+  if (id) {
+    return <Link to={`/course/${id}`}>{card}</Link>;
+  }
+  return card;
 }

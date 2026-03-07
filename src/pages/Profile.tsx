@@ -5,7 +5,7 @@ import { CourseCard } from "@/components/CourseCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MapPin, Calendar, Users, BookOpen, Loader2 } from "lucide-react";
+import { Calendar, Users, BookOpen, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,13 +23,13 @@ export default function ProfilePage() {
     const load = async () => {
       const { data: uploads } = await supabase
         .from("courses")
-        .select("id, title, category, thumbnail_url, tags, duration, created_at")
+        .select("id, title, category, thumbnail_url, tags, duration, created_at, user_id")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
       const { data: bmarks } = await supabase
         .from("bookmarks")
-        .select("courses(id, title, category, thumbnail_url, tags, duration, created_at, profiles!courses_user_id_fkey(first_name, last_name))")
+        .select("courses(id, title, category, thumbnail_url, tags, duration, created_at, user_id, profiles!courses_user_id_fkey(first_name, last_name))")
         .eq("user_id", user.id);
 
       const { count } = await supabase.from("follows").select("id", { count: "exact", head: true }).eq("following_id", user.id);
@@ -106,7 +106,7 @@ export default function ProfilePage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {uploadedCourses.map((course, i) => (
                       <motion.div key={course.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
-                        <CourseCard title={course.title} creator={displayName} category={course.category} thumbnail={course.thumbnail_url || "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&h=340&fit=crop"} likes={0} views={0} duration={course.duration || undefined} tags={course.tags} />
+                        <CourseCard id={course.id} title={course.title} creator={displayName} creatorId={user.id} category={course.category} thumbnail={course.thumbnail_url || "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&h=340&fit=crop"} likes={0} views={0} duration={course.duration || undefined} tags={course.tags} />
                       </motion.div>
                     ))}
                   </div>
@@ -119,7 +119,7 @@ export default function ProfilePage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {savedCourses.map((course: any, i: number) => (
                       <motion.div key={course.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
-                        <CourseCard title={course.title} creator={`${course.profiles?.first_name || ""} ${course.profiles?.last_name || ""}`.trim()} category={course.category} thumbnail={course.thumbnail_url || "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&h=340&fit=crop"} likes={0} views={0} duration={course.duration || undefined} tags={course.tags} />
+                        <CourseCard id={course.id} title={course.title} creator={`${course.profiles?.first_name || ""} ${course.profiles?.last_name || ""}`.trim()} creatorId={course.user_id} category={course.category} thumbnail={course.thumbnail_url || "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&h=340&fit=crop"} likes={0} views={0} duration={course.duration || undefined} tags={course.tags} />
                       </motion.div>
                     ))}
                   </div>
