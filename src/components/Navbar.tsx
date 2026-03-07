@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 
 const navLinks = [
+  { label: "Home", to: "/" },
   { label: "Explore", to: "/explore" },
   { label: "Dashboard", to: "/dashboard" },
   { label: "Upload", to: "/upload" },
@@ -31,12 +32,12 @@ export function Navbar() {
   return (
     <nav className="sticky top-0 z-50 glass">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link to="/" className="flex items-center gap-2 group">
+        <div className="flex items-center gap-2">
           <div className="h-9 w-9 rounded-xl gradient-primary flex items-center justify-center">
             <BookOpen className="h-5 w-5 text-primary-foreground" />
           </div>
           <span className="font-display text-xl font-bold gradient-text">Knowledge Loop</span>
-        </Link>
+        </div>
 
         <div className="hidden md:flex items-center gap-1">
           {navLinks.map((link) => (
